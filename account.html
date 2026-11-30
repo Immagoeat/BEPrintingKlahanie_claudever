@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My account — BEprinting</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e1116">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff6b2c'/><path d='M8 22h16M10 18h12M12 14h8M14 10h4' stroke='white' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app-body">
+
+  <header class="nav scrolled">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="BEprinting home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7"/><path d="M8 22h16M10 18h12M12 14h8M14 10h4"/></svg>
+        </span>
+        <span>BE<strong>printing</strong></span>
+      </a>
+      <nav class="app-links">
+        <a href="admin.html" id="admin-link" hidden>Dashboard</a>
+        <a href="index.html">Back to site</a>
+        <button class="link-btn" id="sign-out" hidden>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+
+      <p class="loading" id="loading">Loading…</p>
+
+      <div class="notice warn" id="not-configured" hidden>
+        <strong>Accounts aren't set up yet.</strong> Add your Supabase details to <code>config.js</code> (see README.md).
+      </div>
+
+      <!-- SIGNED OUT -->
+      <section class="auth-wrap" id="auth-view" hidden>
+        <div class="auth-card">
+
+          <div data-mode="signin">
+            <h1>Sign in</h1>
+            <p>Manage your printers, book repairs and see your service history.</p>
+            <form id="signin-form" novalidate>
+              <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+              <label class="field"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
+              <button class="btn btn-block" type="submit">Sign in</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <p class="auth-switch"><button class="link-btn" data-go="forgot">Forgot your password?</button></p>
+            <p class="auth-switch">New here? <button class="link-btn" data-go="signup">Create an account</button></p>
+          </div>
+
+          <div data-mode="signup" hidden>
+            <h1>Create an account</h1>
+            <p>Save your printers so booking a repair takes seconds, and keep track of every service.</p>
+            <form id="signup-form" novalidate>
+              <label class="field"><span>Full name *</span><input type="text" name="full_name" required autocomplete="name"></label>
+              <label class="field"><span>Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
+              <label class="field"><span>Email *</span><input type="email" name="email" required autocomplete="email"></label>
+              <label class="field"><span>Password * <small class="muted">(at least 8 characters)</small></span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+              <button class="btn btn-block" type="submit">Create account</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <p class="auth-switch">Already have an account? <button class="link-btn" data-go="signin">Sign in</button></p>
+          </div>
+
+          <div data-mode="forgot" hidden>
+            <h1>Reset password</h1>
+            <p>Enter your email and we'll send you a link to set a new password.</p>
+            <form id="forgot-form" novalidate>
+              <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+              <button class="btn btn-block" type="submit">Send reset link</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+            <p class="auth-switch"><button class="link-btn" data-go="signin">Back to sign in</button></p>
+          </div>
+
+          <div data-mode="recover" hidden>
+            <h1>Set a new password</h1>
+            <form id="recover-form" novalidate>
+              <label class="field"><span>New password <small class="muted">(at least 8 characters)</small></span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+              <button class="btn btn-block" type="submit">Save password</button>
+              <p class="form-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SIGNED IN -->
+      <section id="app-view" hidden>
+        <div class="app-head">
+          <div>
+            <h1 id="greeting">My account</h1>
+            <p>Your printers, repair requests and service history.</p>
+          </div>
+          <a href="index.html#quote" class="btn">Book a repair</a>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="printers" role="tab">My printers <span class="count" id="count-printers">0</span></button>
+          <button class="tab" data-tab="requests" role="tab">Requests <span class="count" id="count-requests">0</span></button>
+          <button class="tab" data-tab="profile" role="tab">Profile</button>
+        </div>
+
+        <div data-panel="printers">
+          <div class="toolbar">
+            <p class="muted" style="margin:0">Add your printers once, then pick one when you book a repair.</p>
+            <button class="btn btn-small" id="add-printer">+ Add printer</button>
+          </div>
+          <div id="printers-list" class="grid-cards"></div>
+        </div>
+
+        <div data-panel="requests" hidden>
+          <div id="requests-list"></div>
+        </div>
+
+        <div data-panel="profile" hidden>
+          <div class="two-col">
+            <form class="panel form-grid" id="profile-form" novalidate>
+              <h3>Your details</h3>
+              <label class="field"><span>Full name</span><input type="text" name="full_name" autocomplete="name"></label>
+              <label class="field"><span>Email</span><input type="email" name="email" disabled></label>
+              <label class="field"><span>Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
+              <label class="field"><span>Address <small class="muted">(for on-location visits)</small></span><input type="text" name="address" autocomplete="street-address"></label>
+              <button class="btn" type="submit">Save details</button>
+            </form>
+            <form class="panel form-grid" id="password-form" novalidate style="align-self:start">
+              <h3>Change password</h3>
+              <label class="field"><span>New password <small class="muted">(at least 8 characters)</small></span><input type="password" name="password" minlength="8" autocomplete="new-password"></label>
+              <button class="btn btn-ghost" type="submit">Update password</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <dialog class="dialog" id="printer-dialog">
+    <form novalidate>
+      <h2>Add a printer</h2>
+      <label class="field">
+        <span>Find your printer</span>
+        <input type="search" class="js-printer-search" placeholder="Start typing, e.g. Ender 3, P1S, Saturn 4">
+      </label>
+      <p class="small muted js-picked-wrap" style="margin:-4px 0 0"><span class="js-picked" hidden></span><span class="js-picked-hint">Pick from the list to fill in the details, or type them below.</span></p>
+      <div class="field-row">
+        <label class="field"><span>Brand</span><input type="text" name="brand" placeholder="e.g. Creality"></label>
+        <label class="field"><span>Model *</span><input type="text" name="model" required placeholder="e.g. Ender 3 V2"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Type</span>
+          <select name="printer_type"><option>FDM</option><option>Resin</option><option>Other</option></select>
+        </label>
+        <label class="field"><span>Nickname</span><input type="text" name="nickname" placeholder="e.g. Garage printer"></label>
+      </div>
+      <label class="field"><span>Serial number</span><input type="text" name="serial"></label>
+      <label class="field"><span>Notes <small class="muted">(mods, upgrades, quirks)</small></span><textarea name="notes" rows="3"></textarea></label>
+      <div class="dialog-actions">
+        <button class="btn" value="save">Save printer</button>
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="printer-catalog.js"></script>
+  <script src="lib.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

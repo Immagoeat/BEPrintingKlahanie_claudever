@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — BEprinting</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0e1116">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff6b2c'/><path d='M8 22h16M10 18h12M12 14h8M14 10h4' stroke='white' stroke-width='2.5' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body class="app-body">
+
+  <header class="nav scrolled">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="BEprinting home">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="7"/><path d="M8 22h16M10 18h12M12 14h8M14 10h4"/></svg>
+        </span>
+        <span>BE<strong>printing</strong> <span class="muted" style="font-weight:500">Dashboard</span></span>
+      </a>
+      <nav class="app-links">
+        <a href="index.html">View site</a>
+        <button class="link-btn" id="sign-out" hidden>Sign out</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container">
+      <p class="loading" id="loading">Loading…</p>
+
+      <div class="notice warn" id="not-configured" hidden>
+        <strong>The dashboard isn't set up yet.</strong> Add your Supabase details to <code>config.js</code> (see README.md).
+      </div>
+
+      <section class="auth-wrap" id="auth-view" hidden>
+        <div class="auth-card">
+          <h1>Dashboard sign in</h1>
+          <p>For BEprinting staff only.</p>
+          <form id="signin-form" novalidate>
+            <label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email"></label>
+            <label class="field"><span>Password</span><input type="password" name="password" required autocomplete="current-password"></label>
+            <button class="btn btn-block" type="submit">Sign in</button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="auth-wrap" id="denied-view" hidden>
+        <div class="auth-card">
+          <h1>No access</h1>
+          <p>This account doesn't have dashboard access. If you're the owner, see "Make yourself the admin" in README.md.</p>
+          <a class="btn btn-ghost" href="account.html">Go to my account</a>
+        </div>
+      </section>
+
+      <section id="app-view" hidden>
+        <div class="tabs" role="tablist">
+          <a class="tab" href="#overview" data-route="overview">Overview</a>
+          <a class="tab" href="#requests" data-route="requests">Requests <span class="count" id="count-new" title="New requests"></span></a>
+          <a class="tab" href="#schedule" data-route="schedule">Schedule</a>
+          <a class="tab" href="#customers" data-route="customers">Customers</a>
+        </div>
+        <div id="view"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Request detail -->
+  <dialog class="dialog dialog-wide" id="request-dialog">
+    <form novalidate>
+      <div class="panel-head">
+        <h2 id="rq-title">Request</h2>
+        <span id="rq-status-pill"></span>
+      </div>
+      <dl class="kv" id="rq-info"></dl>
+      <hr class="divider">
+      <div class="field-row">
+        <label class="field"><span>Status</span><select name="status" id="rq-status"></select></label>
+        <label class="field"><span>Scheduled for</span><input type="datetime-local" name="scheduled_for"></label>
+      </div>
+      <label class="field" id="rq-printer-field" hidden><span>Link to customer's printer</span><select name="printer_id"></select></label>
+      <label class="field"><span>Private notes <small class="muted">(only you can see these)</small></span><textarea name="notes" rows="4"></textarea></label>
+      <div class="dialog-actions">
+        <button class="btn" value="save">Save</button>
+        <button class="btn btn-ghost btn-danger-text" value="delete" formnovalidate>Delete</button>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" value="log" id="rq-log" formnovalidate hidden>Log service</button>
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Service record -->
+  <dialog class="dialog" id="record-dialog">
+    <form novalidate>
+      <h2>Log service</h2>
+      <p class="muted small" id="rec-printer" style="margin:0"></p>
+      <div class="field-row">
+        <label class="field"><span>Date</span><input type="date" name="performed_on" required></label>
+        <label class="field"><span>Type</span><select name="kind"></select></label>
+      </div>
+      <label class="field"><span>What was done? *</span><textarea name="summary" rows="4" required placeholder="Visible to the customer"></textarea></label>
+      <div class="field-row">
+        <label class="field"><span>Parts used</span><input type="text" name="parts" placeholder="e.g. 0.4mm nozzle, PTFE tube"></label>
+        <label class="field"><span>Cost ($)</span><input type="number" name="cost" min="0" step="0.01"></label>
+      </div>
+      <label class="field"><span>Related request</span><select name="request_id"></select></label>
+      <div class="dialog-actions">
+        <button class="btn" value="save">Save record</button>
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Printer add/edit (shared with account page) -->
+  <dialog class="dialog" id="printer-dialog">
+    <form novalidate>
+      <h2>Add a printer</h2>
+      <label class="field">
+        <span>Find your printer</span>
+        <input type="search" class="js-printer-search" placeholder="Start typing, e.g. Ender 3, P1S, Saturn 4">
+      </label>
+      <p class="small muted js-picked-wrap" style="margin:-4px 0 0"><span class="js-picked" hidden></span><span class="js-picked-hint">Pick from the list to fill in the details, or type them below.</span></p>
+      <div class="field-row">
+        <label class="field"><span>Brand</span><input type="text" name="brand" placeholder="e.g. Creality"></label>
+        <label class="field"><span>Model *</span><input type="text" name="model" required placeholder="e.g. Ender 3 V2"></label>
+      </div>
+      <div class="field-row">
+        <label class="field"><span>Type</span>
+          <select name="printer_type"><option>FDM</option><option>Resin</option><option>Other</option></select>
+        </label>
+        <label class="field"><span>Nickname</span><input type="text" name="nickname"></label>
+      </div>
+      <label class="field"><span>Serial number</span><input type="text" name="serial"></label>
+      <label class="field"><span>Notes</span><textarea name="notes" rows="3"></textarea></label>
+      <div class="dialog-actions">
+        <button class="btn" value="save">Save printer</button>
+        <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="printer-catalog.js"></script>
+  <script src="lib.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
